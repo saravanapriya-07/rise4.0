@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>To-Do List</title>
+
+<style>
+
+body{
+font-family:arial;
+background: linear-gradient(135deg, #ff9a9e, #fad0c4, #fbc2eb, #a6c1ee);
+background-size: 400% 400%;
+animation: gradientBG 10s ease infinite;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+margin:0;
+}
+
+@keyframes gradientBG {
+0% {background-position: 0% 50%;}
+50% {background-position: 100% 50%;}
+100% {background-position: 0% 50%;}
+}
+
+.container{
+background: rgba(255,255,255,0.9);
+padding:20px;
+border-radius:15px;
+width:420px;
+max-width:90%;
+box-shadow:0 8px 20px rgba(0,0,0,0.2);
+}
+
+h2{
+text-align:center;
+}
+
+/* INPUT */
+.input-area{
+display:flex;
+gap:5px;
+}
+
+input{
+flex:1;
+padding:8px;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+/* UNIQUE BUTTON STYLE */
+button{
+padding:8px 14px;
+cursor:pointer;
+border:none;
+border-radius:20px;
+font-size:14px;
+transition:all 0.3s ease;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+color:#333;
+}
+
+/* Add button */
+.add-btn{
+background: linear-gradient(45deg, #ff758c, #ff9a9e);
+color:white;
+}
+
+/* Filter buttons */
+.all-btn{
+background:#ffd6e8;
+}
+
+.completed-btn{
+background:#e6d6ff;
+}
+
+.pending-btn{
+background:#aee2f5;
+}
+
+/* Task buttons */
+.done-btn{
+background:#c8f7c5;
+}
+
+.edit-btn{
+background:#d6eaf8;
+}
+
+.delete-btn{
+background:#fff5cc;
+}
+
+/* Hover + Click */
+button:hover{
+transform:translateY(-2px);
+box-shadow:0 6px 15px rgba(0,0,0,0.2);
+}
+
+button:active{
+transform:scale(0.95);
+}
+
+/* FILTER */
+.filter{
+text-align:center;
+margin-top:10px;
+}
+
+/* TASK LIST */
+ul{
+padding:0;
+margin-top:15px;
+}
+
+li{
+list-style:none;
+background:white;
+padding:10px;
+margin-top:8px;
+border-radius:8px;
+}
+
+.task-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.task-row div button{
+margin-left:5px;
+}
+
+.completed{
+text-decoration:line-through;
+color:gray;
+}
+
+.time{
+font-size:12px;
+color:#555;
+margin-top:4px;
+}
+
+@media(max-width:500px){
+.container{
+width:95%;
+}
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>To-Do List</h2>
+
+<div class="input-area">
+<input type="text" id="taskInput" placeholder="Enter task">
+<button class="add-btn" onclick="addTask()">Add</button>
+</div>
+
+<div class="filter">
+<button class="all-btn" onclick="setFilter('all')">All</button>
+<button class="completed-btn" onclick="setFilter('completed')">Completed</button>
+<button class="pending-btn" onclick="setFilter('pending')">Pending</button>
+</div>
+
+<h3>Your Tasks</h3>
+<ul id="taskList"></ul>
+
+</div>
+
+<script>
+
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let filter="all";
+
+function saveTasks(){
+localStorage.setItem("tasks",JSON.stringify(tasks));
+}
+
+function displayTasks(){
+
+let list=document.getElementById("taskList");
+list.innerHTML="";
+
+let visibleTasks = 0;
+
+tasks.forEach((task,index)=>{
+
+if(filter==="completed" && !task.completed) return;
+if(filter==="pending" && task.completed) return;
+
+visibleTasks++;
+
+let li=document.createElement("li");
+
+li.innerHTML=`
+
+<div class="task-row">
+
+<span class="${task.completed ? 'completed':''}">
+${task.text}
+</span>
+
+<div>
+
+<button class="done-btn" onclick="markDone(${index})" ${task.completed ? "disabled" : ""}>Done</button>
+<button class="edit-btn" onclick="editTask(${index})">Edit</button>
+<button class="delete-btn" onclick="deleteTask(${index})">Delete</button>
+
+</div>
+
+</div>
+
+<div class="time">${task.time}</div>
+
+`;
+
+list.appendChild(li);
+
+});
+
+if(visibleTasks === 0){
+list.innerHTML = "<p style='text-align:center;'>No tasks available</p>";
+}
+
+saveTasks();
+}
+
+function addTask(){
+
+let input=document.getElementById("taskInput");
+let text=input.value;
+
+if(text===""){
+alert("Please enter a task!");
+return;
+}
+
+let now=new Date();
+
+tasks.push({
+text:text,
+completed:false,
+time:now.toLocaleString()
+});
+
+input.value="";
+displayTasks();
+}
+
+function markDone(index){
+tasks[index].completed=true;
+displayTasks();
+}
+
+function deleteTask(index){
+tasks.splice(index,1);
+displayTasks();
+}
+
+function editTask(index){
+
+let newText=prompt("Edit task:",tasks[index].text);
+
+if(newText!==null && newText!==""){
+tasks[index].text=newText;
+displayTasks();
+}
+
+}
+
+function setFilter(type){
+filter=type;
+displayTasks();
+}
+
+document.getElementById("taskInput").addEventListener("keypress", function(e){
+if(e.key === "Enter"){
+addTask();
+}
+});
+
+displayTasks();
+
+</script>
+
+</body>
+</html>
